@@ -85,3 +85,9 @@ Customers were scored on recency (days since last purchase, measured against the
 | Repeat — Other               | 604       | 0.65%       | 158,202      | 1.20%     | 261.92         |
 
 **The retention problem in one table**: 30.1% of customers — one-time buyers who spent ~R$270 each — account for 58.0% of revenue. The genuinely loyal segment is 3.0% of customers and 5.5% of revenue. Loyalty here is not a function of spend: active repeat buyers average R$270, essentially the same as high-value one-time buyers. Olist acquires high-spending customers successfully but does not retain them.
+
+![RFM revenue share](dashboards/rfm_segments.png)
+
+## Dashboard
+
+![Olist analytics dashboard](dashboards/dashboard.png)

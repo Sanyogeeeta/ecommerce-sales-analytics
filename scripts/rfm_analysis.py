@@ -1,10 +1,11 @@
 import pandas as pd
 from sqlalchemy import create_engine
 from urllib.parse import quote_plus
+import matplotlib.pyplot as plt
 
 # Database connection configuration (replace with your password)
 DB_USER = "root"
-DB_PASSWORD = quote_plus("System1234") 
+DB_PASSWORD = quote_plus("PASSWORD") 
 DB_HOST = "127.0.0.1"
 DB_PORT = "3306"
 DB_NAME = "olist"
@@ -53,3 +54,14 @@ print("Repeat customers:", summary[summary['segment'].str.startswith('Repeat')][
 
 summary.to_csv('data/processed/rfm_segments.csv', index=False)
 df.to_csv('data/processed/rfm_customers.csv', index=False)
+
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.barh(summary['segment'], summary['pct_revenue'], color='steelblue')
+ax.set_xlabel('% of total revenue')
+ax.set_title('Revenue share by RFM segment')
+ax.invert_yaxis()  # largest at top
+for i, v in enumerate(summary['pct_revenue']):
+    ax.text(v + 0.3, i, f'{v:.1f}%', va='center')
+plt.tight_layout()
+plt.savefig('dashboards/rfm_segments.png', dpi=150)
+print("Saved dashboards/rfm_segments.png")
