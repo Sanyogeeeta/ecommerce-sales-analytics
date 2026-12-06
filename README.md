@@ -15,6 +15,32 @@ Olist's revenue growth has been driven primarily by order volume. Whether that g
 - **Date range**: 2016-09 to 2018-08 (purchase dates)
 - **Scope**: 96,478 delivered orders, R$13.2M in delivered product revenue
 
+## Method
+
+1. **Data cleaning (SQL)**: staging tables, primary keys, null/duplicate checks, date-logic validation, category standardization.
+2. **KPI analysis (SQL)**: revenue, order volume, monthly trend, top categories, AOV, geography, delivery performance, payment mix.
+3. **RFM segmentation (Python/Pandas)**: recency, frequency, monetary scoring into customer segments.
+4. **Dashboard (Power BI)**: KPI and RFM visuals.
+
+**Revenue definition**: `SUM(order_items.price)` — product revenue, excluding freight. All revenue metrics filter to `order_status = 'delivered'`.
+
+## Repo Structure
+
+├── data/
+│ ├── raw/ # source CSVs (gitignored)
+│ └── processed/ # rfm_segments.csv, rfm_customers.csv
+├── sql/
+│ ├── 01_cleaning.sql
+│ ├── 02_kpi_queries.sql
+│ └── 03_rfm.sql
+├── scripts/
+│ ├── import_data.py
+│ └── rfm_analysis.py
+├── dashboards/
+│ ├── dashboard.png
+│ └── rfm_segments.png
+└── README.md
+
 ## Data Quality Findings
 
 | Table          | Issue                                             | Affected rows | Treatment                                                 |
@@ -41,3 +67,21 @@ Olist's revenue growth has been driven primarily by order volume. Whether that g
 - **Geographic concentration**: São Paulo accounts for R$5.07M — **38% of total revenue** — followed by Rio de Janeiro (R$1.76M) and Minas Gerais (R$1.55M). Northern states contribute under 1% each.
 - **Delivery performance**: average delivery time is **12.5 days**, and **8.11% of delivered orders missed the estimated delivery date**.
 - **Credit card dominates payments** (R$12.54M, 76,505 orders), with `boleto` second (R$2.87M, 19,784 orders). The boleto share explains the null payment-approval timestamps flagged in the data quality section.
+
+## RFM Segmentation
+
+Customers were scored on recency (days since last purchase, measured against the dataset's max purchase date) and monetary value (total product spend), with a repeat-buyer flag for frequency. Segmentation rules are documented in `scripts/rfm_analysis.py`.
+
+**Repeat purchase rate: 3.00%** — only 2,801 of 93,358 customers made more than one purchase.
+
+| Segment                      | Customers | % Customers | Revenue (R$) | % Revenue | Avg Spend (R$) |
+| ---------------------------- | --------- | ----------- | ------------ | --------- | -------------- |
+| One-time — High Value Recent | 14,452    | 15.48%      | 3,870,315    | 29.27%    | 267.80         |
+| One-time — High Value Lapsed | 13,646    | 14.62%      | 3,795,589    | 28.71%    | 278.15         |
+| One-time — Lapsed            | 40,687    | 43.58%      | 3,614,535    | 27.34%    | 88.84          |
+| One-time — Recent            | 21,772    | 23.32%      | 1,212,650    | 9.17%     | 55.70          |
+| Repeat — Active              | 1,209     | 1.30%       | 326,651      | 2.47%     | 270.18         |
+| Repeat — Lapsed              | 988       | 1.06%       | 243,556      | 1.84%     | 246.51         |
+| Repeat — Other               | 604       | 0.65%       | 158,202      | 1.20%     | 261.92         |
+
+**The retention problem in one table**: 30.1% of customers — one-time buyers who spent ~R$270 each — account for 58.0% of revenue. The genuinely loyal segment is 3.0% of customers and 5.5% of revenue. Loyalty here is not a function of spend: active repeat buyers average R$270, essentially the same as high-value one-time buyers. Olist acquires high-spending customers successfully but does not retain them.
